@@ -1,0 +1,12 @@
+{
+  "name": "annual-keyboard",
+  "version": "0.1.0",
+  "description": "把一年里对 AI 说得最多的话做成一把磨秃的键盘：读取本机 magpie、cc-switch 和各 agent 会话，生成年度报告与分享图",
+  "type": "module",
+  "bin": { "annual-keyboard": "src/cli.js" },
+  "files": ["src", "data", "assets", "SKILL.md"],
+  "engines": { "node": ">=22.15" },
+  "scripts": { "test": "node --test test/*.test.js", "start": "node src/cli.js", "zip": "mkdir -p dist && rm -f dist/annual-keyboard.zip && here=$(basename \"$PWD\") && cd .. && zip -qr \"$here/dist/annual-keyboard.zip\" \"$here\" -x \"$here/dist/*\" \"$here/.*\" \"*/.DS_Store\"" },
+  "repository": "https://github.com/slicenferqin/annual-keyboard",
+  "license": "MIT"
+}

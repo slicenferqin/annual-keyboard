@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>{{title}}</title>
+<style>
+@font-face { font-family: Zhuque; src: url(data:font/woff2;base64,{{font}}) format("woff2"); font-display: block; }
+{{style}}
+</style>
+</head>
+<body>
+<canvas id="board" aria-hidden="true"></canvas>
+<header><span>{{year}} 年度键盘</span><button id="lamp" type="button">关灯</button></header>
+<main></main>
+<noscript>这份报告要开着 JavaScript 才能看。</noscript>
+<script type="application/json" id="data">{{data}}</script>
+<script>
+(() => {
+"use strict";
+{{script}}
+})();
+</script>
+</body>
+</html>

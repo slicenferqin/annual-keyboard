@@ -1,0 +1,4 @@
+dist/
+node_modules/
+annual-keyboard-*/
+.DS_Store
