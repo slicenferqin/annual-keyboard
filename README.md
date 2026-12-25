@@ -65,4 +65,10 @@ node scripts/demo-home.mjs /tmp/demo && node src/cli.js --home /tmp/demo   # 用
 npm run zip                                                               # 打包成 dist/annual-keyboard.zip，解压就是一个技能目录
 ```
 
+## 致谢
+
+认可并感谢 [LINUX DO](https://linux.do) 社区。
+
+## 许可
+
 代码 MIT。字体是[朱雀仿宋](https://github.com/TrionesType/zhuque)（SIL OFL 1.1），词典来自 [jieba](https://github.com/fxsjy/jieba)，模型价格来自 [LiteLLM](https://github.com/BerriAI/litellm)，许可证在 `assets/` 和 `data/` 里。
