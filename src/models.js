@@ -13,6 +13,7 @@ const FAMILIES = [
   ["minimax", "MiniMax", /^(minimax|abab)/],
   ["mistral", "Mistral", /^(mistral|codestral|devstral|magistral)/],
   ["doubao", "豆包", /^(doubao|seed)/],
+  ["hunyuan", "混元", /^(hunyuan|hy-?\d)/],
   ["mimo", "MiMo", /^mimo/],
   ["swe", "SWE", /^swe/],
 ];

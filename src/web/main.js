@@ -175,7 +175,7 @@ const sheet = el("div", { class: "sheet" },
       el("button", { type: "button", onclick: async () => { for (const [index, card] of cards.list.entries()) await saveCard(card, index); } }, "全部存下来"),
       filmButton,
       copy.usage.cost && el("label", {}, showCost, "「用量」那张写上花费")),
-    invite && el("p", { class: "dim" }, "只有「邀请」那张带网址和二维码，适合发微信，发小红书时别带。")),
+    invite && el("p", { class: "dim" }, "只有「邀请」那张印了网址，适合发微信，发小红书时别带。")),
   invite && el("section", {}, el("h2", {}, "让朋友也看看自己的键盘"), el("p", { class: "quote" }, invite), el("div", {}, copyButton)),
   el("section", {}, el("h2", {}, "怎么算的"), el("ul", { class: "method" }, METHOD.filter(Boolean).map((line) => el("li", {}, line)))));
 main.append(sheet);

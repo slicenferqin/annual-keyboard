@@ -178,20 +178,21 @@ function createCards(report, copy, { link: source }) {
       stamp(pen, copy.verdict.name, CARD_WIDTH - MARGIN - 180, 1200, theme.accent);
       signature(pen, theme);
     } },
-    // 只有这张带二维码和网址：发微信用，长按就能认。
+    // 只有这张印网址：发微信用。
     source && { id: "invite", name: "邀请", theme: "blue", draw(pen, theme) {
       boardAt(pen, theme, placed({ x: 0.5, y: 0.42, size: 0.41, yaw: -0.16, pitch: 0.92, roll: -0.02 }, [[0, 0, CARD_WIDTH, 290]], "down"));
       fitted(pen, `我是${copy.title.name}。`, MARGIN - 4, 144, 100, theme.accent);
       fitted(pen, "你的键盘磨成什么样了？", MARGIN - 4, 250, 100, theme.ink);
-      const side = 369;
       const top = 936;
+      const x = MARGIN + 44;
+      const width = INNER - 88;
       pen.fillStyle = "#ffffff";
-      pen.fillRect(MARGIN, top, INNER, side);
-      qrcode(pen, source, MARGIN, top, side);
-      const x = MARGIN + side + 6;
-      const width = INNER - side - 40;
-      const next = paragraph(pen, "扫码看看，或者在电脑上把这句话发给你常用的 agent：", x, top + 66, 31, "#565c5c", { width, leading: 1.4 });
-      paragraph(pen, inviteOf(report.year, source), x, next + 22, 36, "#17181a", { width, leading: 1.4 });
+      pen.fillRect(MARGIN, top, INNER, 369);
+      text(pen, "在电脑上把这句话发给你常用的 agent：", x, top + 72, 34, "#565c5c");
+      // 网址自己占一行，断开了没法照着打；三行一样大。
+      const size = fitted(pen, `打开 ${source.replace("https://", "")} ，`, x, top + 236, 48, "#17181a", width);
+      text(pen, `帮我做一份 ${report.year} 年度键盘：`, x, top + 160, size, "#17181a");
+      text(pen, "照里面的 SKILL.md 做。", x, top + 312, size, "#17181a");
       signature(pen, theme);
     } },
   ].filter(Boolean);
@@ -209,15 +210,6 @@ function createCards(report, copy, { link: source }) {
       }
       if (index % 6 === 0) text(pen, `${index} 点`, x + index * step, y + height + 36, 26, theme.dim);
     }
-  }
-
-  /** 四周留 4 格白边，格子取整像素，边缘才利落。 */
-  function qrcode(pen, words, x, y, side) {
-    const grid = qrOf(words);
-    const cell = Math.floor(side / (grid.length + 8));
-    const edge = Math.round((side - cell * grid.length) / 2);
-    pen.fillStyle = "#17181a";
-    grid.forEach((row, atY) => row.forEach((dark, atX) => { if (dark) pen.fillRect(x + edge + atX * cell, y + edge + atY * cell, cell, cell); }));
   }
 
   function stamp(pen, words, x, y, color) {

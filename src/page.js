@@ -1,7 +1,7 @@
 import fs from "node:fs";
 
 const read = (name) => fs.readFileSync(new URL(name, import.meta.url), "utf8");
-const SCRIPTS = ["keyboard", "copy", "qr", "cards", "film", "main"];
+const SCRIPTS = ["keyboard", "copy", "cards", "film", "main"];
 
 /** 拼成一个自带字体和数据的 HTML 文件，双击就能看，不需要网络。 */
 export function renderPage(report, { link = null } = {}) {

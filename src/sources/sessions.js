@@ -199,6 +199,94 @@ export function readOmp(home) {
   return { found: events.length > 0, events, prompts };
 }
 
+/**
+ * WorkBuddy：国内版和国际版目录不同，格式一样。用量的字段名有三套写法，都是输入含缓存、输出含推理。
+ * 一次回复的文字和每个工具调用各写一行，带着同一份用量，所以按消息号加数字去重；同一条消息里数字不同的是另一次请求。
+ */
+export function readWorkbuddy(home, env) {
+  const roots = rootsOf(path.join(home, ".workbuddy"), path.join(home, ".workbuddy-ai"), env.WORKBUDDY_CONFIG_DIR);
+  const files = roots.flatMap((root) => walk(path.join(root, "projects"), jsonl)).filter((file) => !file.split(path.sep).includes("tool-results"));
+  const first = (...values) => values.find((value) => value > 0) ?? 0;
+  const events = [];
+  const prompts = [];
+  const seen = new Set();
+  for (const file of files) {
+    // 子代理收到的话是主代理写的，定时任务的话是到点自动发的。
+    const spoken = !file.split(path.sep).includes("subagents") && !file.includes("WorkBuddy-automation-");
+    eachJson(file, ['"usage"', '"rawUsage"', '"role":"user"'], (row) => {
+      if (row.type === "message" && row.role === "user") {
+        const text = textOf(row.content);
+        if (!spoken || text.includes("<automation_system_reminder>")) return;
+        // 原话包在 user_query 里，外面是塞给模型的上下文。
+        const said = text.match(/<user_query>([\s\S]*?)<\/user_query>/)?.[1] ?? text.replace(/<system-reminder\b[\s\S]*?<\/system-reminder>/g, "");
+        prompts.push({ ts: row.timestamp, agent: "workbuddy", text: said });
+        return;
+      }
+      if (row.type !== "function_call" && !(row.type === "message" && row.role === "assistant")) return;
+      if (row.status && row.status !== "completed") return;
+      const extra = row.providerData ?? {};
+      const u = row.message?.usage ?? extra.usage ?? extra.rawUsage;
+      if (!u) return;
+      const input = first(u.input_tokens, u.inputTokens, u.prompt_tokens);
+      const output = first(u.output_tokens, u.outputTokens, u.completion_tokens);
+      const cacheRead = first(u.cache_read_input_tokens, u.prompt_cache_hit_tokens, u.cached_tokens, u.prompt_tokens_details?.cached_tokens, u.inputTokensDetails?.[0]?.cached_tokens);
+      const cacheWrite = first(u.cache_creation_input_tokens, u.prompt_cache_write_tokens);
+      const key = `${extra.messageId ?? row.id}|${input}|${output}|${cacheRead}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      events.push(usage({
+        ts: row.timestamp, agent: "workbuddy", model: (extra.model ?? extra.requestModelId)?.replace(/^custom-[\w-]*:/, ""), session: file,
+        input: input - cacheRead - cacheWrite, cacheRead, cacheWrite, output,
+      }));
+    });
+  }
+  return { found: files.length > 0, events, prompts };
+}
+
+/** ZCode：命令行和桌面版共用一个库，表和 OpenCode 像。 */
+export function readZcode(home, env) {
+  const files = rootsOf(home, env.ZCODE_DATA_BASE_DIR).map((root) => path.join(root, ".zcode", "cli", "db", "db.sqlite")).filter(exists);
+  const parts = files.map((file) => withDb(file, readZcodeDb));
+  return { found: files.length > 0, events: parts.flatMap(({ events }) => events), prompts: parts.flatMap(({ prompts }) => prompts) };
+}
+
+/** 逐次请求的 model_usage 最准，但只留最近 30 天；更早的用消息上记的数。 */
+function readZcodeDb(db) {
+  // 含缓存的写法里，推理也算在输出里；另一种写法五个数各是各的。
+  const event = (row, inclusive) => usage({
+    ...row, agent: "zcode",
+    input: inclusive ? row.input - row.cacheRead - row.cacheWrite : row.input, output: inclusive ? row.output : row.output + row.reasoning,
+  });
+  // 旧版没有 computed_total_tokens 这一列，所以整行取出来再看。
+  const recent = db.prepare("SELECT * FROM model_usage ORDER BY started_at").all();
+  const since = recent[0]?.started_at ?? Number.MAX_SAFE_INTEGER;
+  const older = db.prepare(`SELECT time_created AS ts, session_id AS session, coalesce(data ->> '$.modelId', data ->> '$.modelID') AS model,
+      data ->> '$.time.completed' - time_created AS ms, data ->> '$.tokens.input' AS input, data ->> '$.tokens.output' AS output,
+      data ->> '$.tokens.reasoning' AS reasoning, data ->> '$.tokens.cache.read' AS cacheRead, data ->> '$.tokens.cache.write' AS cacheWrite
+    FROM message WHERE data ->> '$.role' = 'assistant' AND data ->> '$.tokens' IS NOT NULL AND time_created < ?`).all(since);
+  // 消息上的输入含不含缓存没有说明。含的话每一条都不会比缓存小，有一条小的就是不含。
+  const inclusive = older.every(({ input, cacheRead, cacheWrite }) => input >= cacheRead + cacheWrite);
+  return {
+    events: [
+      ...older.map((row) => event(row, inclusive)),
+      ...recent.map((row) => event({
+        ts: row.started_at, session: row.session_id, model: row.model_id, ms: row.duration_ms ?? row.completed_at - row.started_at,
+        input: row.input_tokens, output: row.output_tokens, reasoning: row.reasoning_tokens,
+        cacheRead: row.cache_read_input_tokens, cacheWrite: row.cache_creation_input_tokens,
+      }, (row.computed_total_tokens ?? row.input_tokens + row.output_tokens) === row.input_tokens + row.output_tokens)),
+    ],
+    // 新版在 semantics 里写明是不是真人说的，旧版只有 synthetic 和 visibility 两个记号。
+    prompts: db.prepare(`SELECT m.time_created AS ts, p.data ->> '$.text' AS text FROM part p
+        JOIN message m ON m.id = p.message_id JOIN session s ON s.id = m.session_id
+      WHERE m.data ->> '$.role' = 'user' AND p.data ->> '$.type' = 'text' AND s.parent_id IS NULL
+        AND coalesce(m.data ->> '$.semantics.origin', 'real_user') = 'real_user'
+        AND coalesce(m.data ->> '$.semantics.kind', 'user_prompt') IN ('user_prompt', 'slash_command')
+        AND coalesce(m.data ->> '$.synthetic', 0) = 0 AND coalesce(p.data ->> '$.synthetic', 0) = 0
+        AND coalesce(m.data ->> '$.visibility', '') <> 'model-only' AND coalesce(p.data ->> '$.metadata.visibility', '') <> 'model-only'
+        AND coalesce(m.data ->> '$.source', '') <> 'fork'`).all().map((row) => ({ ...row, agent: "zcode", text: row.text ?? "" })),
+  };
+}
+
 /** Gemini CLI：旧版一个会话一个 JSON，新版 JSONL 按 id 回放，后写的覆盖先写的。input 含缓存，thoughts 另计。 */
 export function readGemini(home) {
   const files = walk(path.join(home, ".gemini", "tmp"), (name) => /^session-.*\.jsonl?$/.test(name));

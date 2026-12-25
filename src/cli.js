@@ -55,7 +55,7 @@ const data = options.home ? collect(path.resolve(options.home), {}) : collect(os
 for (const warning of data.warnings) console.error(`提醒：${warning}`);
 const report = buildReport(data, { year, hidden: new Set(options.hide.split(/[,，]/).filter(Boolean)), note: options.note, by: options.by });
 if (!report) {
-  fail(`没找到 ${year} 年的使用记录。会读这些地方：magpie、cc-switch、Claude Code、Codex、Gemini CLI、OpenCode、DeepSeek Harness、Grok CLI、Kimi Code、pi、omp。`);
+  fail(`没找到 ${year} 年的使用记录。会读这些地方：magpie、cc-switch、Claude Code、Codex、Gemini CLI、OpenCode、DeepSeek Harness、Grok CLI、Kimi Code、WorkBuddy、ZCode、pi、omp。`);
 }
 
 if (options.stats) {

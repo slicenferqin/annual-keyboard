@@ -13,7 +13,7 @@ const MOST_KEYS = 8;
 // 背光颜色：模型家族 → 颜色。
 const LIGHT = {
   claude: "#ff6a2b", gpt: "#17d492", gemini: "#3f7bff", deepseek: "#7a5cff", qwen: "#b44dff", grok: "#e8ecff", kimi: "#ff3d81",
-  glm: "#22c7ff", minimax: "#ff4d4d", mistral: "#ffb01f", doubao: "#29e0d0", mimo: "#ff8a3d", swe: "#c6f02f", other: "#8d93a8",
+  glm: "#22c7ff", minimax: "#ff4d4d", mistral: "#ffb01f", doubao: "#29e0d0", hunyuan: "#4fa8ff", mimo: "#ff8a3d", swe: "#c6f02f", other: "#8d93a8",
 };
 const rgbOf = (hex) => [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16) / 255);
 const linear = (color) => color.map((value) => value ** 2.2);

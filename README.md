@@ -20,7 +20,7 @@
 node src/cli.js --video --open
 ```
 
-会得到一个双击就能看的网页、一组 1080×1440 的分享图（最后一张带二维码，适合发微信）、一条 10 秒竖屏短片。`node src/cli.js --help` 有全部选项。
+会得到一个双击就能看的网页、一组 1080×1440 的分享图（最后一张印了网址，适合发微信）、一条 10 秒竖屏短片。`node src/cli.js --help` 有全部选项。
 
 分享图要用电脑上的 Chrome 或 Edge 导出，短片还要 ffmpeg。都没有也行：打开网页，拉到最底下可以存图、录短片。
 
@@ -36,9 +36,11 @@ node src/cli.js --video --open
 
 ## 读哪些数据
 
-有 magpie 或 cc-switch 就优先用它们的记录，再读各家会话补全：Claude Code、Codex、Gemini CLI、OpenCode、DeepSeek Harness、Grok CLI、Kimi Code、pi、omp。同一个请求在几处都有记录时只算一次。
+有 magpie 或 cc-switch 就优先用它们的记录，再读各家会话补全：Claude Code、Codex、Gemini CLI、OpenCode、DeepSeek Harness、Grok CLI、Kimi Code、WorkBuddy、ZCode、pi、omp。同一个请求在几处都有记录时只算一次。
 
-Gemini CLI、Grok CLI、Kimi Code 和 pi 的读取是照格式说明写的，还没有拿真实数据核对过。数字不对欢迎提 issue。
+读不到的：Trae 和豆包工作，它们的聊天记录是加密的。电脑上有的话会提醒你没算进去。
+
+Gemini CLI、Grok CLI、Kimi Code、WorkBuddy、ZCode 和 pi 的读取是照格式说明写的，还没有拿真实数据核对过。数字不对欢迎提 issue。
 
 ## 隐私
 
