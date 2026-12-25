@@ -1,4 +1,4 @@
-// 10 秒竖屏短片：黑里亮着背光 → 开灯 → 「继续」越按越快，字磨掉 → 「谢谢」只按了几下 → 亮出称号。
+// 10 秒竖屏短片：黑里亮着背光 → 开灯 → 说得最多的词越按越快，字磨掉 → 说了几次「谢谢」 → 亮出称号。
 // 每一帧只由时间决定，所以网页录制和命令行逐帧导出是同一条片子。
 
 const FILM = { width: 1080, height: 1920, seconds: 10, fps: 30 };
@@ -10,7 +10,11 @@ function createFilm(report, copy) {
   const board = createKeyboard(stage, report);
   board.letter();
   const { keys, spoken } = board;
-  const [bar, tail] = ["bar", "tail"].map((role) => keys.findIndex((key) => key.role === role));
+  const bar = keys.findIndex(({ role }) => role === "bar");
+  // 「谢谢」多半挤不上键盘；它自己就是第一名时，前面已经演过了。
+  const thanks = keys.findIndex(({ word }) => word === "谢谢");
+  const polite = spoken && thanks !== bar;
+  const thankCount = keys[thanks]?.count ?? report.habits.thanks;
   const theme = THEMES.yellow;
   const desk = rgbOf(theme.desk);
   const ramp = (time, from, to) => { const at = Math.min(1, Math.max(0, (time - from) / (to - from))); return at * at * (3 - 2 * at); };
@@ -23,13 +27,15 @@ function createFilm(report, copy) {
 
   const opening = { x: 0.5, y: 0.36, size: 0.46, yaw: -0.35, pitch: 0.85, roll: 0, focus: [0, 0] };
   const onBar = { x: 0.5, y: 0.37, size: 0.86, yaw: -0.12, pitch: 0.9, roll: 0.04, focus: board.spot("bar") };
-  const onTail = { x: 0.5, y: 0.38, size: 1.35, yaw: 0.35, pitch: 0.8, roll: 0, focus: board.spot("tail") };
+  const onThanks = thanks < 0 ? { x: 0.5, y: 0.34, size: 0.48, yaw: 0.4, pitch: 0.8, roll: 0, focus: [0, 0] }
+    // 只左右对准那个键，前后始终对准最前一排：不然键在后排时，前面几排会往下盖住字。
+    : { x: 0.5, y: 0.37, size: 1, yaw: 0.12, pitch: 0.9, roll: 0, focus: [keys[thanks].x, board.spot("bar")[1]] };
   const ending = { x: 0.5, y: 0.31, size: 0.48, yaw: 0.12, pitch: 1, roll: 0.03, focus: [0, 0] };
 
   // 越按越快。
   const HITS = 16;
   const barHits = Array.from({ length: Math.min(HITS, keys[bar].count) }, (_, index) => 2.3 + 2.6 * Math.sqrt(index / HITS));
-  const tailHits = tail < 0 ? [] : Array.from({ length: Math.min(3, keys[tail].count) }, (_, index) => 5.95 + index * 0.36);
+  const thankHits = thanks < 0 ? [] : Array.from({ length: Math.min(3, thankCount) }, (_, index) => 5.95 + index * 0.36);
   const pushed = (hits, time) => Math.max(0, ...hits.map((hit) => { const at = (time - hit) / 0.17; return at > 0 && at < 1 ? Math.sin(at * Math.PI) : 0; }));
   const unit = spoken ? " 次" : "%";
 
@@ -38,14 +44,14 @@ function createFilm(report, copy) {
     const flicker = time > 1.4 && time < 1.7 ? (Math.floor(time * 24) % 2) * 0.8 : 0;
     const lamp = Math.max(flicker, ramp(time, 1.65, 1.8));
     const counted = ramp(time, 2.2, 5) ** 1.4;
-    const thanked = tail < 0 ? 0 : ramp(time, 5.15, 5.8);
+    const thanked = polite ? ramp(time, 5.15, 5.8) : 0;
     let view = blend(opening, onBar, ramp(time, 1.7, 2.4));
-    view = blend(view, onTail, thanked);
+    view = blend(view, onThanks, thanked);
     view = blend(view, ending, ramp(time, 7.1, 7.8));
     view.yaw += 0.02 * (time - 5);
     const press = keys.map(() => 0);
     press[bar] = pushed(barHits, time);
-    if (tail >= 0) press[tail] = pushed(tailHits, time);
+    if (polite && thanks >= 0) press[thanks] = pushed(thankHits, time);
     board.render({ ...view, desk, lamp, press, time, used: time < 1.7 ? 1 : counted });
     pen.drawImage(stage, 0, 0);
 
@@ -63,15 +69,15 @@ function createFilm(report, copy) {
     const intro = 1 - ramp(time, 1.35, 1.5);
     copy.cover.head.forEach((line, index) => write(line, 72, 1370 + index * 132, fit(line, 108), THEMES.night.ink, intro));
 
-    const counting = ramp(time, 2.1, 2.3) * (1 - (tail < 0 ? ramp(time, 6.8, 7) : ramp(time, 5.1, 5.3)));
+    const counting = ramp(time, 2.1, 2.3) * (1 - (polite ? ramp(time, 5.1, 5.3) : ramp(time, 6.8, 7)));
     write(spoken ? `你说「${keys[bar].word}」` : `你用 ${keys[bar].word}`, 76, 1350, 72, theme.ink, counting);
     write(`${Math.round(keys[bar].count * counted)}${unit}`, 66, 1610, 260, theme.ink, counting);
 
-    if (tail >= 0) {
-      const polite = ramp(time, 5.5, 5.7) * (1 - ramp(time, 6.95, 7.1));
-      const shown = tailHits.length === keys[tail].count ? tailHits.filter((hit) => hit <= time).length : Math.round(keys[tail].count * ramp(time, 5.9, 6.8));
-      write("你说「谢谢」", 76, 1350, 72, theme.ink, polite);
-      write(`${shown} 次`, 66, 1610, 260, theme.accent, polite);
+    if (polite) {
+      const shown = ramp(time, 5.5, 5.7) * (1 - ramp(time, 6.95, 7.1));
+      write("你说「谢谢」", 76, 1350, 72, theme.ink, shown);
+      write(`${Math.round(thankCount * ramp(time, 5.7, 6.2))} 次`, 66, 1610, 260, theme.accent, shown);
+      if (thanks < 0) write("没挤上键盘。", 76, 1710, 56, theme.ink, shown * ramp(time, 6.1, 6.3));
     }
 
     const reveal = ramp(time, 7.6, 8);

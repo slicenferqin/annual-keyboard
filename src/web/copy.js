@@ -1,7 +1,6 @@
 // 网页和分享图共用的说法。数字从 report 里来，这里只负责怎么说。
 
 const HONGLOUMENG = 730_000; // 《红楼梦》约 73 万字，粗按一个 token 一个字
-const WALL_MIN = 20;
 const VERDICT_MIN = 30; // 话太少，判什么都不公道
 
 const trim = (value, digits) => value.toFixed(digits).replace(/\.0+$/, "");
@@ -25,14 +24,14 @@ function writeCopy(report) {
   const reread = total.cacheRead / total.tokens;
   const books = total.tokens / HONGLOUMENG;
   const [title, ...others] = titles;
-  const wallWord = habits.continue >= WALL_MIN ? { word: "继续", count: habits.continue } : phrases[0];
+  const wallWord = phrases.find(({ word }) => word !== "谢谢");
   const favourites = new Set(months.map(({ top }) => top)).size;
   const top = models.top[0];
   return {
     talked,
     cover: spoken ? {
       head: ["这一年，你的键盘", `只剩下 ${keys.length} 个键。`],
-      rule: `一个键是一句你常对 AI 说的话，说得越多，磨得越秃。「${worn.word}」${worn.count} 次，磨得最狠。`,
+      rule: `一个键是一个你常对 AI 说的词，说得越多，磨得越秃。「${worn.word}」${worn.count} 次，磨得最狠。`,
     } : {
       head: ["这一年，你的键盘", "印的全是模型。"],
       rule: `没找到你说过几句话，只好把你用的模型印上去。${worn.word} 占 ${worn.count}%，磨得最狠。`,

@@ -1,4 +1,4 @@
-// 年度键盘：键帽是你常说的话，磨损看次数，关灯后的背光是你用的模型。
+// 年度键盘：键帽是你说得最多的词，磨损看次数，关灯后的背光是你用的模型。
 // 网格只建一次，之后每帧只换镜头和按键深度，手机和没有显卡的环境也画得动。
 
 const FACE = "Zhuque, FangSong, STFangsong, serif";
@@ -18,22 +18,22 @@ const LIGHT = {
 const rgbOf = (hex) => [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16) / 255);
 const linear = (color) => color.map((value) => value ** 2.2);
 
-/** 这个人的键盘上有哪些键。没说过几句话的，键帽就印模型家族。 */
-function layKeys({ phrases, habits, families }) {
+/** 这个人的键盘上有哪些键：第一名占空格键，第二名起从左上往右下排，末位是蓝键。没说过几句话的，键帽就印模型家族。 */
+function layKeys({ phrases, families }) {
   const spoken = phrases.length > 0;
-  const all = spoken ? phrases : families.slice(0, 7).map(({ name, share }) => ({ word: name, count: Math.round(share * 100) }));
-  // 「继续」占空格键的位置。
-  const bar = all.find(({ word }) => word === "继续") ?? all[0];
-  const small = all.filter((key) => key !== bar).slice(0, MOST_KEYS - 2);
+  const ranked = spoken ? phrases : families.map(({ name, share }) => ({ word: name, count: Math.round(share * 100) })).filter(({ count }) => count > 0);
+  const [bar, ...small] = ranked.slice(0, MOST_KEYS);
+  const tail = small.pop();
+  const wideOf = (word, base) => base + 0.4 * Math.min(6, word.length);
   const split = small.length > 3 ? Math.ceil(small.length / 2) : small.length;
   const rows = [small.slice(0, split), small.slice(split), [{ ...bar, role: "bar", wide: 4.6 }]].filter((row) => row.length);
-  if (spoken) rows.at(-1).push({ word: "谢谢", count: habits.thanks, role: "tail", wide: 1.4 });
+  if (tail) rows.at(-1).push({ ...tail, role: "tail", wide: wideOf(tail.word, 0.6) });
 
-  const most = Math.max(...all.map(({ count }) => count), 1);
+  const most = bar.count;
   // 磨得最狠的也留一点笔画，还猜得出是什么字。
   const wearOf = (count) => 0.88 * (count / most) ** 0.6 * (spoken ? Math.min(1, most / 150) ** 0.4 : 0.5);
   const keys = rows.flatMap((row, line) => {
-    const wants = row.map(({ word, wide }) => wide ?? 1.2 + 0.4 * Math.min(6, word.length));
+    const wants = row.map(({ word, wide }) => wide ?? wideOf(word, 1.2));
     const scale = (BOARD_HALF * 2) / wants.reduce((sum, want) => sum + want, 0);
     let left = -BOARD_HALF;
     return row.map(({ word, count, role = "small" }, index) => {

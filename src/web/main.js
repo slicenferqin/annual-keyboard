@@ -67,7 +67,7 @@ const SCENES = [
   copy.talked && report.words.length > 5 && { theme: "yellow", wide: [0.92, 0.86, 0.7, 0.45, 0.95, 0, "all"], tall: [0.4, 0.08, 0.7, 0.45, 0.95, 0, "all"], words: () => [
     el("h2", { class: "head" }, "今年挂在你嘴边的词"),
     wordCloud(),
-    report.phrases.length ? el("p", { class: "dim" }, whole(`口头禅：${report.phrases.map(({ word, count }) => `${word} ${count}`).join("　")}`)) : null,
+    report.phrases.length ? el("p", { class: "dim" }, whole(`说得最多的，从高到低：${report.phrases.map(({ word, count }) => `${word} ${count}`).join("　")}`)) : null,
   ] },
   { theme: "grey", wide: [0.9, 0.42, 0.74, -0.5, 0.82, 0, "all"], tall: [0.62, 0.05, 0.7, -0.5, 0.82, 0, "all"], words: () => [
     el("h2", { class: "head" }, copy.models.head[0], el("br"), copy.models.head[1]),
@@ -157,9 +157,9 @@ const copyButton = el("button", { type: "button", onclick: async () => {
 
 const unpriced = percent(report.total.unpriced / report.total.tokens);
 const METHOD = [
-  "键帽上的次数，是手打消息里出现这个意思的条数，换个说法也算，比如「接着改」算「继续」。磨损按次数画，磨得最狠的就是说得最多的。",
+  "键帽是你说得最多的词，按真实次数从高到低：第一名占空格键，第二名起从左上往右下排，末位是蓝键。次数是带这个词的消息条数，一条里说几遍算一次。「这个」「可以」「然后」这类人人都说的词不上键帽，人名和词典里没有的词也不上。",
   "工时是估的：两句话隔了半小时以上，就当你走开了；agent 按每次请求的起止时间算，隔 5 分钟以内连成一段。",
-  "口头禅、关键词和称号只看你手打的短消息，粘贴的长文、代码、链接不算。报告里没有你的原话，也没有项目名。",
+  "键帽、关键词和称号只看你手打的短消息，粘贴的长文、代码、链接不算。「谢谢」的次数把「感谢」「辛苦了」也算了进去。报告里没有你的整句原话，也没有项目名。",
   `一个请求在几处都有记录时只算一次。这份用到的来源：${report.sources.join("、")}。${report.filledDays ? `有 ${report.filledDays} 天的会话已经删了，用 cc-switch 的记录补上。` : ""}`,
   report.total.cost >= 1 ? `花费按各家公开 API 价折算，套餐用户实际付的钱会少很多。${report.total.unpriced / report.total.tokens > 0.001 ? `有${/^\d/.test(unpriced) ? " " : ""}${unpriced} 的用量查不到公开价，没算进去。` : ""}` : null,
   "称号的及格线是作者拍脑袋定的，没有拿你和别人比过。",

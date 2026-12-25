@@ -2,8 +2,8 @@ import { localDay, total } from "./event.js";
 import { agentName, isAgent } from "./agents.js";
 import { canonical, costOf, familyName, familyOf, modelName } from "./models.js";
 import { workHours } from "./hours.js";
-import { catchphrases, countHabits } from "./habits.js";
-import { keywords } from "./words.js";
+import { countHabits } from "./habits.js";
+import { commonest, countWords, keywords } from "./words.js";
 import { awardTitles, verdictOf } from "./titles.js";
 
 // 用过这么多次才算「认真用过」。
@@ -75,6 +75,7 @@ export function buildReport({ events: allEvents, prompts: allPrompts, sources, f
   const familyRank = ranked(families, sum.tokens);
 
   const habits = countHabits(prompts);
+  const said = countWords(prompts.filter(({ typed }) => typed).map(({ plain }) => plain));
   const stats = {
     total: { ...sum, activeDays: active.size, streak: longestRun(calendar, active) },
     hours: workHours(events, prompts),
@@ -94,8 +95,8 @@ export function buildReport({ events: allEvents, prompts: allPrompts, sources, f
       return { month, tokens: [...used.values()].reduce((all, tokens) => all + tokens, 0), top: top.id };
     }),
     biggest: { day: biggest, tokens: dayTokens(biggest), cost: costPerDay.get(biggest) ?? 0 },
-    words: keywords(prompts.filter(({ typed }) => typed).map(({ plain }) => plain), 24, hidden),
-    phrases: catchphrases(habits, 8),
+    words: keywords(said, 24, hidden),
+    phrases: commonest(said, 20, hidden),
     titles: awardTitles(stats),
     verdict: verdictOf(habits),
     note: note ? { text: note, by: by || "你的 agent" } : null,

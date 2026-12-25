@@ -4,15 +4,9 @@ const ONLY = (words) => new RegExp(`^(那|好的?|嗯|行|可以|ok)?[，, ]*(�
 
 const HABITS = {
   continueOnly: ONLY("继续|接着|go on|continue|keep going"),
-  continue: /继续|接着(来|干|做|弄|搞|写|改)|\bcontinue\b/i,
   glance: /看下|看一下|看看|看一看/,
   feel: /感觉|觉得/,
-  direct: /直接/,
-  why: /为什么|为啥|怎么回事|咋回事/,
   question: /[?？]|(吗|呢)[。！!]?$/,
-  push: /提交|推送|\bcommit\b|\bpush\b/i,
-  go: /开干|开搞|开工|搞起|动手吧/,
-  optimize: /优化|打磨/,
   progress: /进度|跑到哪|到哪了|好了吗|完成了吗|做完了吗|搞定了吗|怎么样了|还没好/,
   quota: /额度|限额|余额|用量|5h/i,
   taste: /高级|高大上|质感|审美|好看|难看|丑|美观|炫酷|氛围|大气/,
@@ -30,12 +24,6 @@ const HABITS = {
 };
 
 const SCOLD = ["no", "redo", "picky", "push_hard", "swear"];
-
-// 口头禅榜：显示的说法 → 上面的习惯
-const CATCHPHRASES = {
-  继续: "continue", 看下: "glance", 感觉: "feel", 直接: "direct", 为什么: "why", 提交推送: "push", 开干: "go",
-  优化一下: "optimize", 不对: "no", 重新来: "redo", 不够好: "picky", 什么进度了: "progress", 还有额度吗: "quota",
-};
 
 /** @param {{typed:boolean, command:boolean, plain:string, text:string, ts:number}[]} prompts */
 export function countHabits(prompts) {
@@ -55,9 +43,4 @@ export function countHabits(prompts) {
     all: prompts.length,
     ...counts,
   };
-}
-
-export function catchphrases(counts, limit) {
-  return Object.entries(CATCHPHRASES).map(([word, id]) => ({ word, count: counts[id] }))
-    .filter(({ count }) => count > 2).sort((left, right) => right.count - left.count).slice(0, limit);
 }
