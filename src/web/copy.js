@@ -1,6 +1,8 @@
 // 网页和分享图共用的说法。数字从 report 里来，这里只负责怎么说。
 
-const HONGLOUMENG = 730_000; // 《红楼梦》约 73 万字，粗按一个 token 一个字
+// 各书大约多少字，从薄到厚。粗按一个 token 一个字。
+const HONGLOUMENG = ["《红楼梦》", 730_000];
+const BOOKS = [["《史记》", 526_500], HONGLOUMENG, ["《资治通鉴》", 3_000_000], ["《永乐大典》", 370_000_000], ["《四库全书》", 800_000_000]];
 const VERDICT_MIN = 30; // 话太少，判什么都不公道
 
 const trim = (value, digits) => value.toFixed(digits).replace(/\.0+$/, "");
@@ -13,6 +15,14 @@ const dayText = (day) => { const [, month, date] = day.split("-").map(Number); r
 const monthText = (month) => `${Number(month.slice(5))} 月`;
 const dollars = (value) => `$${Math.round(value).toLocaleString("en-US")}`;
 
+/** 《红楼梦》人人有数，总要在；再配两本写得满的里最厚的。 */
+function booksOf(tokens) {
+  if (tokens < HONGLOUMENG[1]) return "离一部《红楼梦》还差一点。";
+  const thickest = BOOKS.filter((book) => book !== HONGLOUMENG && book[1] <= tokens).slice(-2);
+  const shown = BOOKS.filter((book) => book === HONGLOUMENG || thickest.includes(book));
+  return `够写 ${shown.map(([name, size]) => `${bigOf(Math.floor(tokens / size), "部")}${name}`).join("、")}。`;
+}
+
 // 地址后面空一格：不然聊天软件会把后面的字也算进链接里。
 const inviteOf = (link) => `帮我安装 ${link} 这个 skill，然后做一份年度键盘。`;
 
@@ -22,7 +32,6 @@ function writeCopy(report) {
   const [worn] = [...keys].sort((left, right) => right.count - left.count);
   const talked = habits.typed > 0;
   const reread = total.cacheRead / total.tokens;
-  const books = total.tokens / HONGLOUMENG;
   const [title, ...others] = titles;
   const wallWord = phrases.find(({ word }) => word !== "谢谢");
   const favourites = new Set(months.map(({ top }) => top)).size;
@@ -38,7 +47,7 @@ function writeCopy(report) {
     },
     usage: {
       number: big(total.tokens), unit: "token",
-      books: books >= 1 ? `够写 ${bigOf(books, "部")}《红楼梦》。` : "离一部《红楼梦》还差一点。",
+      books: booksOf(total.tokens),
       reread: reread >= 0.01 ? `不过 ${percent(reread)} 是它在一遍遍重读你给的上下文，真正写出来的只有 ${big(total.output)}。` : `真正写出来的有 ${big(total.output)}。`,
       cost: total.cost >= 1 ? `按公开 API 价折算 ${dollars(total.cost)}` : null,
       biggest: `${dayText(biggest.day)}烧得最凶，一天 ${big(biggest.tokens)}`,

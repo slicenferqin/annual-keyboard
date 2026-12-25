@@ -110,14 +110,16 @@ function createCards(report, copy, { link: source }) {
       signature(pen, theme);
     } },
     { id: "usage", name: "用量", theme: "red", draw(pen, theme, { cost }) {
-      boardAt(pen, theme, placed({ x: 0.42, y: 0.8, size: 0.82, yaw: 0.62, pitch: 0.78, roll: 0.06, focus: keyboard().spot("bar") }, [[0, 0, CARD_WIDTH, 690]], "down"));
+      const story = copy.usage.books + copy.usage.reread;
+      const bottom = 572 + wrap(pen, story, 40, INNER).length * 60;
+      boardAt(pen, theme, placed({ x: 0.42, y: 0.8, size: 0.82, yaw: 0.62, pitch: 0.78, roll: 0.06, focus: keyboard().spot("bar") }, [[0, 0, CARD_WIDTH, bottom]], "down"));
       signature(pen, theme, 84);
       text(pen, "这一年一共烧了", MARGIN, 190, 50, theme.ink);
       const size = fitted(pen, copy.usage.number, MARGIN - 10, 412, 260, theme.ink, INNER - 170);
       font(pen, size);
       const width = pen.measureText(copy.usage.number).width;
       text(pen, copy.usage.unit, MARGIN + width + 14, 412, 60, theme.ink);
-      const y = paragraph(pen, copy.usage.books + copy.usage.reread, MARGIN, 498, 40, theme.ink);
+      const y = paragraph(pen, story, MARGIN, 498, 40, theme.ink);
       fitted(pen, cost && copy.usage.cost ? `${copy.usage.cost}，不是账单` : `${copy.usage.biggest}。`, MARGIN, y + 14, 36, theme.accent);
     } },
     copy.hours && { id: "hours", name: "工时", theme: "grey", draw(pen, theme) {
