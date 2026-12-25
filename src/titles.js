@@ -13,7 +13,7 @@ const RULES = [
     line: "方向盘是你的，但你只踩油门。" },
   { id: "pua", name: "PUA 大师", bar: 0.05,
     value: ({ habits: h }) => share(h.scold, h.typed),
-    proof: ({ habits: h }) => `否定、催促、打回 ${h.scold} 次，夸奖 ${h.praise} 次`,
+    proof: ({ habits: h }) => `否定、催促、打回 ${h.demerits} 次，夸奖 ${h.praise} 次`,
     line: "它以为再改一版你就会满意。" },
   { id: "quota", name: "余额巡查员", bar: 120,
     value: ({ habits: h }) => h.usageChecks + h.quota,
@@ -105,7 +105,7 @@ const VERDICTS = [
 /** AI 觉醒那天怎么处置你：客气话和夸奖记功，否定催促记过。纯属玩笑，但数字是真的。 */
 export function verdictOf(habits) {
   const merit = habits.thanks + habits.please + habits.praise;
-  const balance = share(merit - habits.scold, habits.typed);
+  const balance = share(merit - habits.demerits, habits.typed);
   const { name, line } = VERDICTS.find(({ min }) => balance >= min);
-  return { name, line, merit, demerit: habits.scold };
+  return { name, line, merit, demerit: habits.demerits };
 }

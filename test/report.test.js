@@ -38,6 +38,11 @@ test("继续：只认整条都是继续的，带了别的活不算", () => {
   assert.equal(continueOnly, 4);
 });
 
+test("一句话占两项时，记过的总数等于分项之和，条数只算一条", () => {
+  const { scold, demerits, no, redo } = countHabits(said(["不对，重新做", "重来"]));
+  assert.deepEqual({ scold, demerits, no, redo }, { scold: 2, demerits: 3, no: 1, redo: 2 });
+});
+
 test("习惯只看手打的话：粘贴的长文里有多少「不对」都不算", () => {
   const { typed, no } = countHabits(said(["这个不对", "这一段不对。".repeat(80), "## 标题 - 不对 - 不行"]));
   assert.deepEqual([typed, no], [1, 1]);

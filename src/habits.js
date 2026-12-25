@@ -36,7 +36,9 @@ export function countHabits(prompts) {
     median: lengths[lengths.length >> 1] ?? 0,
     tiny: lengths.filter((length) => length <= 6).length,
     essay: lengths.filter((length) => length >= 150).length,
+    // 一句话可能占两项。算占比用条数；印出来的总数用分项之和，和分项加起来对得上。
     scold: typed.filter(({ plain }) => SCOLD.some((id) => HABITS[id].test(plain))).length,
+    demerits: SCOLD.reduce((sum, id) => sum + counts[id], 0),
     usageChecks: prompts.filter(({ command, text }) => command && /^\/(usage|status|cost|stats)\b/.test(text)).length,
     night: prompts.filter(({ ts }) => new Date(ts).getHours() < 5).length,
     weekend: prompts.filter(({ ts }) => [0, 6].includes(new Date(ts).getDay())).length,
