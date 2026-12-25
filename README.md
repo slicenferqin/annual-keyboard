@@ -12,7 +12,7 @@
 
 把这句话发给你常用的 agent（Claude Code、Codex、OpenCode 等能跑命令的都行）：
 
-> 帮我做一份 2026 年度键盘：打开 https://github.com/slicenferqin/annual-keyboard ，照里面的 SKILL.md 做。
+> 帮我安装 https://github.com/slicenferqin/annual-keyboard 这个 skill，然后做一份年度键盘。
 
 也可以自己跑，需要 Node 22.15 或更新，不用装任何依赖：
 

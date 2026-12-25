@@ -149,7 +149,7 @@ async function recordFilm() {
   requestAnimationFrame(step);
 }
 
-const invite = repository && inviteOf(report.year, repository);
+const invite = repository && inviteOf(repository);
 const copyButton = el("button", { type: "button", onclick: async () => {
   await navigator.clipboard.writeText(invite);
   copyButton.textContent = "已复制，去发给你的 agent";

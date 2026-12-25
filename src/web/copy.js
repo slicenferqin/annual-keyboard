@@ -13,8 +13,8 @@ const dayText = (day) => { const [, month, date] = day.split("-").map(Number); r
 const monthText = (month) => `${Number(month.slice(5))} 月`;
 const dollars = (value) => `$${Math.round(value).toLocaleString("en-US")}`;
 
-// 地址后面空一格：不然聊天软件会把逗号也算进链接里。
-const inviteOf = (year, link) => `帮我做一份 ${year} 年度键盘：打开 ${link} ，照里面的 SKILL.md 做。`;
+// 地址后面空一格：不然聊天软件会把后面的字也算进链接里。
+const inviteOf = (link) => `帮我安装 ${link} 这个 skill，然后做一份年度键盘。`;
 
 function writeCopy(report) {
   const { total, hours, habits, models, months, families, agents, biggest, titles, verdict, phrases } = report;

@@ -190,9 +190,9 @@ function createCards(report, copy, { link: source }) {
       pen.fillRect(MARGIN, top, INNER, 369);
       text(pen, "在电脑上把这句话发给你常用的 agent：", x, top + 72, 34, "#565c5c");
       // 网址自己占一行，断开了没法照着打；三行一样大。
-      const size = fitted(pen, `打开 ${source.replace("https://", "")} ，`, x, top + 236, 48, "#17181a", width);
-      text(pen, `帮我做一份 ${report.year} 年度键盘：`, x, top + 160, size, "#17181a");
-      text(pen, "照里面的 SKILL.md 做。", x, top + 312, size, "#17181a");
+      const size = fitted(pen, source.replace("https://", ""), x, top + 236, 50, "#17181a", width);
+      text(pen, "帮我安装", x, top + 160, size, "#17181a");
+      text(pen, "这个 skill，然后做一份年度键盘。", x, top + 312, size, "#17181a");
       signature(pen, theme);
     } },
   ].filter(Boolean);
